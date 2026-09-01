@@ -97,7 +97,6 @@
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@9.0.3"></script>
     <script>
         const usersTable = document.getElementById('users-datatable');
-
         if (usersTable && window.simpleDatatables) {
             new window.simpleDatatables.DataTable(usersTable, {
                 searchable: true,
@@ -118,8 +117,68 @@
                 ],
             });
         }
+
+        if (usersTable) {
+            const realtimeUrl = usersTable.dataset.realtimeUrl;
+            let lastChecksum = usersTable.dataset.initialChecksum ?? '';
+            let isReloading = false;
+
+            window.setInterval(async () => {
+                if (!realtimeUrl || isReloading) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(realtimeUrl, {
+                        cache: 'no-store',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json',
+                        },
+                    });
+
+                    if (!response.ok) {
+                        return;
+                    }
+
+                    const data = await response.json();
+
+                    if (!data || data.checksum === lastChecksum) {
+                        return;
+                    }
+
+                    lastChecksum = data.checksum;
+                    isReloading = true;
+                    window.location.reload();
+                } catch {
+                    // Silent fail to avoid interrupting user interactions.
+                }
+            }, 3000);
+        }
     </script>
 @endpush
+
+@php
+    $initialRealtimePayload = $users->map(static function ($user): array {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'created_label' => $user->created_at?->format('M d, Y') ?? '-',
+            'updated_at' => $user->updated_at?->toISOString() ?? '',
+        ];
+    })->values();
+
+    $initialRealtimeChecksum = hash('sha256', $initialRealtimePayload
+        ->map(static fn (array $entry): string => implode('|', [
+            $entry['id'],
+            $entry['name'],
+            $entry['email'],
+            $entry['created_label'],
+            $entry['updated_at'],
+        ]))
+        ->implode(';'));
+@endphp
 
 <x-app-layout title="Users | AXR Company" heading="User Directory">
     <section class="space-y-6">
@@ -139,11 +198,17 @@
 
         <div class="axr-datatable overflow-hidden rounded-[28px] border border-gray-800 bg-gray-900/70 shadow-2xl shadow-black/20">
             <div class="overflow-x-auto">
-                <table id="users-datatable" class="min-w-full divide-y divide-gray-800 text-left text-sm">
+                <table
+                    id="users-datatable"
+                    class="min-w-full divide-y divide-gray-800 text-left text-sm"
+                    data-realtime-url="{{ route('users.realtime-data') }}"
+                    data-initial-checksum="{{ $initialRealtimeChecksum }}"
+                >
                     <thead class="bg-gray-950/80 text-gray-400">
                         <tr>
                             <th class="px-5 py-4 font-medium">Name</th>
                             <th class="px-5 py-4 font-medium">Email</th>
+                            <th class="px-5 py-4 font-medium">Role</th>
                             <th class="px-5 py-4 font-medium">Created</th>
                             <th class="px-5 py-4 font-medium">Actions</th>
                         </tr>
@@ -153,6 +218,18 @@
                             <tr>
                                 <td class="px-5 py-4 font-medium text-white">{{ $user->name }}</td>
                                 <td class="px-5 py-4 text-gray-400">{{ $user->email }}</td>
+                                <td class="px-5 py-4">
+                                    @php
+                                        $roleColors = [
+                                            'admin' => 'bg-red-500/10 text-red-200 border-red-500/30',
+                                            'manager' => 'bg-amber-500/10 text-amber-200 border-amber-500/30',
+                                            'staff' => 'bg-emerald-500/10 text-emerald-200 border-emerald-500/30',
+                                        ];
+                                    @endphp
+                                    <span class="inline-flex rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.2em] {{ $roleColors[$user->role] ?? 'bg-gray-500/10 text-gray-200 border-gray-500/30' }}">
+                                        {{ ucfirst($user->role ?? 'staff') }}
+                                    </span>
+                                </td>
                                 <td class="px-5 py-4 text-gray-400">{{ $user->created_at?->format('M d, Y') }}</td>
                                 <td class="px-5 py-4">
                                     <div class="flex flex-wrap gap-2">

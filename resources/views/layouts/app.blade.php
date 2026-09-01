@@ -81,6 +81,19 @@
                         </span>
                         <span>File Manager</span>
                     </a>
+
+                    <a
+                        href="{{ route('calendar.index') }}"
+                        class="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition {{ request()->routeIs('calendar.*') ? 'bg-gray-100 text-gray-950 shadow-lg shadow-black/20' : 'text-gray-300 hover:bg-gray-800 hover:text-white' }}"
+                    >
+                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl {{ request()->routeIs('calendar.*') ? 'bg-gray-950 text-white' : 'bg-gray-800 text-gray-300' }}">
+                            <svg class="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="4.5" width="14" height="12.5" rx="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M7 2.5v4M13 2.5v4M3 8.5h14" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span>Calendar</span>
+                    </a>
                 </nav>
 
                 <div class="rounded-2xl border border-gray-800 bg-gray-950/70 p-4">
@@ -120,6 +133,19 @@
                             </div>
                         </div>
                         <div class="hidden items-center gap-3 text-sm text-gray-400 sm:flex">
+                            <form action="{{ route('search') }}" method="GET" class="flex items-center gap-2 rounded-2xl border border-gray-700 bg-gray-950/70 px-3 py-2">
+                                <svg class="h-4 w-4 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="8.5" cy="8.5" r="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <path d="M13 13l4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                <input
+                                    type="search"
+                                    name="q"
+                                    value="{{ request('q') }}"
+                                    placeholder="Global search"
+                                    class="w-44 bg-transparent text-sm text-white placeholder:text-gray-500 focus:outline-none"
+                                />
+                            </form>
                             <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-300">System online</span>
                             <span>{{ now()->format('M d, Y') }}</span>
                         </div>

@@ -30,4 +30,43 @@ class ExampleTest extends TestCase
 
         $response->assertOk();
     }
+
+    public function test_the_calendar_page_is_accessible(): void
+    {
+        $user = \App\Models\User::factory()->make();
+
+        $response = $this->actingAs($user)->get('/calendar');
+
+        $response->assertOk();
+    }
+
+    public function test_the_calendar_page_shows_month_navigation_and_holidays(): void
+    {
+        $user = \App\Models\User::factory()->make();
+
+        $response = $this->actingAs($user)->get('/calendar?month=1&year=2026');
+
+        $response->assertOk()
+            ->assertSee('January 2026')
+            ->assertSee('New Year');
+    }
+
+    public function test_user_role_can_be_created_for_manager(): void
+    {
+        $admin = \App\Models\User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->post('/users', [
+            'name' => 'Manager User',
+            'email' => 'manager@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => 'manager',
+        ]);
+
+        $response->assertRedirect('/users');
+        $this->assertDatabaseHas('users', [
+            'email' => 'manager@example.com',
+            'role' => 'manager',
+        ]);
+    }
 }

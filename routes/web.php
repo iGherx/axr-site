@@ -15,7 +15,9 @@ Route::middleware('guest')->group(function (): void {
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/realtime-data', [DashboardController::class, 'realtimeData'])->name('dashboard.realtime-data');
     Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::get('/users/realtime-data', [UserController::class, 'realtimeData'])->name('users.realtime-data');
     Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
     Route::post('/users', [UserController::class, 'store'])->name('users.store');
     Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
@@ -25,5 +27,10 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/files/upload', [FileManagerController::class, 'upload'])->name('files.upload');
     Route::post('/files/folders', [FileManagerController::class, 'storeFolder'])->name('files.folders.store');
     Route::get('/files/download', [FileManagerController::class, 'download'])->name('files.download');
+    Route::get('/search', [\App\Http\Controllers\SearchController::class, 'index'])->name('search');
+    Route::get('/calendar', [\App\Http\Controllers\CalendarController::class, 'index'])->name('calendar.index');
+    Route::post('/calendar', [\App\Http\Controllers\CalendarController::class, 'store'])->name('calendar.store');
+    Route::put('/calendar/{id}', [\App\Http\Controllers\CalendarController::class, 'update'])->name('calendar.update');
+    Route::delete('/calendar/{id}', [\App\Http\Controllers\CalendarController::class, 'destroy'])->name('calendar.destroy');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 });

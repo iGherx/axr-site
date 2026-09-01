@@ -48,6 +48,25 @@
                 </div>
 
                 <div>
+                    <label for="role" class="mb-2 block text-sm font-medium text-gray-300">Role</label>
+                    <select
+                        id="role"
+                        name="role"
+                        required
+                        class="w-full rounded-2xl border border-gray-700 bg-gray-950 px-4 py-3 text-gray-100 outline-none transition focus:border-gray-500 focus:ring-2 focus:ring-gray-600"
+                    >
+                        @foreach (\App\Models\User::roles() as $value => $label)
+                            <option value="{{ $value }}" {{ old('role', $user->role ?? 'staff') === $value ? 'selected' : '' }}>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('role')
+                        <p class="mt-2 text-sm text-rose-400">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
                     <label for="password" class="mb-2 block text-sm font-medium text-gray-300">Password</label>
                     <input
                         id="password"
